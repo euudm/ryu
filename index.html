@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>RYŪ · Ateliê de tatuagem oriental · Liberdade, SP</title>
+  <meta name="description" content="RYŪ, ateliê de tatuagem japonesa tradicional (irezumi) e neo-oriental na Liberdade, São Paulo. Traço autoral, sessões longas e sem pressa." />
+  <meta name="theme-color" content="#EDE3D1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23B3261E'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23EDE3D1' font-family='serif'%3E%E9%BE%8D%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/estilo.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="borda-carimbo" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="r" />
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="2.2" />
+    </filter>
+  </svg>
+  <div class="papel" aria-hidden="true"></div>
+  <canvas class="cena" aria-hidden="true"></canvas>
+
+  <header class="topo">
+    <a class="hanko js-hanko" href="#inicio" aria-label="RYŪ, voltar ao início"><span>龍</span></a>
+    <a class="agendar js-agendar" href="#">Agendar</a>
+  </header>
+
+  <main>
+    <section class="abertura" id="inicio">
+      <div class="abre js-abre">
+        <p class="rotulo js-linha-a">RYŪ · Ateliê de tatuagem oriental · Liberdade</p>
+        <h1 class="titulo">
+          <span class="l"><span class="js-linha-a">Toda tatuagem</span></span>
+          <span class="l"><span class="js-linha-a">começa como</span></span>
+          <span class="l"><span class="js-linha-a"><em>um traço.</em></span></span>
+        </h1>
+      </div>
+      <p class="kanji-v js-kanji" aria-hidden="true"><span class="k">龍</span><span class="kp">刺青</span></p>
+      <div class="role js-role" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="s01 js-s01" id="do-papel-a-pele" aria-labelledby="t01">
+      <div class="preso">
+        <div class="bloco js-bloco01">
+          <p class="hora js-hora" aria-live="off">hora <b class="js-h">1</b> de 12</p>
+          <p class="num"><span>01</span> Do papel à pele</p>
+          <h2 class="sr-only" id="t01">Do papel à pele</h2>
+          <ol class="etapas js-etapas">
+            <li class="js-etapa" data-de="0" data-ate="1.15"><span class="nome">Rascunho</span><span class="frase">Primeiro, o rascunho.</span></li>
+            <li class="js-etapa" data-de="1.15" data-ate="2.45"><span class="nome">Linha</span><span class="frase">Depois, a linha.</span></li>
+            <li class="js-etapa" data-de="2.45" data-ate="3.6"><span class="nome">Sombra</span><span class="frase">A sombra dá o peso.</span></li>
+            <li class="js-etapa" data-de="3.6" data-ate="4.95"><span class="nome">Cor</span><span class="frase">O vermelho dá a vida.</span></li>
+            <li class="js-etapa" data-de="4.95" data-ate="9.45"><span class="nome">Vida</span><span class="frase">Então ele acorda.</span></li>
+            <li class="js-etapa" data-etapa="fogo" data-de="9.45" data-ate="99"><span class="nome">Fogo</span><span class="frase">Agora ele é seu.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="fim-etapa">
+      <p class="aviso">Etapa 2 de 3 · a parede de flash, os artistas e o agendamento vêm na próxima entrega.</p>
+      <p class="conceito">Projeto conceitual · cliente fictício</p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

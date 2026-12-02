@@ -1,0 +1,202 @@
+@import '@fontsource/shippori-mincho-b1/800.css';
+@import '@fontsource/shippori-mincho-b1/500.css';
+@import '@fontsource/spectral/400.css';
+@import '@fontsource/spectral/400-italic.css';
+@import '@fontsource/zen-kaku-gothic-new/500.css';
+
+:root {
+  --papel: #ede3d1;
+  --sombra: #d6c7aa;
+  --laca: #b3261e;
+  --profundo: #6e0f12;
+  --sumi: #1c1614;
+  --f-titulo: 'Shippori Mincho B1', 'Hiragino Mincho ProN', serif;
+  --f-texto: 'Spectral', Georgia, serif;
+  --f-rotulo: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --gutter: clamp(16px, 5vw, 72px);
+  --topo: 64px;
+  /* tema: bege (calmo) antes do fogo; vermelho profundo depois */
+  --fundo: var(--papel);
+  --tinta: var(--sumi);
+  --destaque: var(--laca);
+  --vinheta: rgba(214, 199, 170, 0.55);
+}
+:root.intenso {
+  --fundo: var(--profundo);
+  --tinta: var(--papel);
+  --destaque: var(--papel);
+  --vinheta: rgba(28, 22, 20, 0.45);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--fundo); color: var(--tinta); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--fundo);
+  font-family: var(--f-texto);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+a { color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- palco: papel washi (fibra quase invisível + vinheta leve) ---------- */
+.papel {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-color: var(--fundo);
+  background-image: var(--fibra, none);
+  background-size: 640px 640px;
+  transition: background-color 0.7s; /* só se nota ao rolar de volta: na ida o fogo cobre a troca */
+}
+.papel::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 120% 95% at 50% 45%, transparent 55%, var(--vinheta) 100%);
+}
+:root.intenso .papel { background-blend-mode: soft-light; }
+.cena {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
+  pointer-events: none; display: block;
+}
+main { position: relative; z-index: 2; }
+
+/* ---------- header fino ---------- */
+.topo {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10; height: var(--topo);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top);
+}
+.hanko {
+  width: 40px; height: 40px; display: grid; place-items: center; text-decoration: none;
+  background: var(--laca); color: var(--papel); border-radius: 4px;
+  font-family: var(--f-titulo); font-weight: 800; font-size: 26px; line-height: 1;
+  filter: url(#borda-carimbo);
+  opacity: 0; transform: scale(1.9) rotate(-8deg);
+  box-shadow: inset 0 0 0 2px rgba(110, 15, 18, 0.35);
+}
+.hanko span { transform: translateY(1px); }
+.hanko.carimba { animation: carimba 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+.hanko.carimbado { opacity: 1; transform: rotate(-3deg); }
+@keyframes carimba {
+  0% { opacity: 0; transform: scale(1.9) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(0.94) rotate(-3deg); }
+  85% { transform: scale(1.03) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+}
+.agendar {
+  font-family: var(--f-rotulo); font-weight: 500; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  text-decoration: none; padding: 10px 18px; border: 1px solid currentColor; border-radius: 999px;
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.6s, transform 0.6s, background-color 0.3s, color 0.3s;
+}
+.agendar.ve { opacity: 1; transform: none; }
+.agendar:hover, .agendar:focus-visible { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
+/* depois do fogo o carimbo vira papel com o kanji vermelho */
+:root.intenso .hanko { background: var(--papel); color: var(--laca); }
+
+/* trepidação do carimbo */
+.treme { animation: treme 0.26s steps(2, end) 1; }
+@keyframes treme {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- abertura ---------- */
+.abertura { position: relative; height: 100vh; height: 100svh; }
+.abre {
+  position: fixed; z-index: 2; left: var(--gutter); bottom: 15vh; max-width: 50vw;
+  will-change: transform, opacity;
+}
+.rotulo, .num, .hora, .etapas .nome {
+  font-family: var(--f-rotulo); font-weight: 500; font-size: 11.5px; letter-spacing: 0.24em; text-transform: uppercase;
+}
+.abre .rotulo { margin-bottom: 22px; }
+.titulo {
+  font-family: var(--f-titulo); font-weight: 800; letter-spacing: -0.01em;
+  font-size: clamp(44px, 5.7vw, 108px); line-height: 1.02;
+}
+.titulo .l { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.titulo em { font-style: normal; color: var(--laca); }
+.js-linha-a { display: inline-block; opacity: 0; transform: translateY(105%); }
+.abre .rotulo.js-linha-a { transform: translateY(10px); }
+.entra .js-linha-a { animation: sobe 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) forwards; animation-delay: calc(var(--i, 0) * 0.11s); }
+@keyframes sobe { to { opacity: 1; transform: none; } }
+
+.kanji-v {
+  position: fixed; z-index: 2; left: calc(var(--gutter) - 4px); top: calc(var(--topo) + 4vh);
+  writing-mode: vertical-rl; font-family: var(--f-titulo); color: var(--sumi);
+  display: flex; align-items: center; gap: 14px; opacity: 0; transition: opacity 1.2s;
+}
+.kanji-v .k { font-weight: 800; font-size: clamp(56px, 9vh, 104px); line-height: 1; color: transparent; -webkit-text-stroke: 1.2px var(--sumi); }
+.kanji-v .kp { font-weight: 500; font-size: 13px; letter-spacing: 0.5em; }
+.kanji-v.ve { opacity: 1; }
+
+/* indicador de rolagem: traço vertical que pulsa */
+.role { position: fixed; z-index: 2; left: 50%; bottom: 3vh; width: 1px; height: 64px; transform: translateX(-50%); opacity: 0; transition: opacity 0.6s; overflow: hidden; }
+.role span { position: absolute; inset: 0; background: var(--sumi); transform-origin: top; animation: pulsa 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.role.ve { opacity: 1; }
+@keyframes pulsa {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---------- 01 · do papel à pele (seção presa) ---------- */
+.s01 { position: relative; height: 1240vh; }
+.preso { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.bloco {
+  position: absolute; left: var(--gutter); bottom: 14vh; width: min(34vw, 420px);
+  opacity: 0;
+}
+/* véu: no voo o dragão passa por trás do texto; o fundo se fecha atrás das letras */
+.bloco::before {
+  content: ''; position: absolute; z-index: -1; inset: -36px -48px -40px -44px;
+  background: radial-gradient(closest-side, var(--fundo) 62%, color-mix(in srgb, var(--fundo) 80%, transparent) 80%, transparent 100%);
+  opacity: var(--veu, 0); transition: opacity 0.4s;
+  pointer-events: none;
+}
+.num { display: flex; gap: 14px; align-items: baseline; margin-bottom: 22px; }
+.num span { color: var(--destaque); }
+.etapas { list-style: none; position: relative; }
+.etapas li { display: grid; grid-template-columns: 92px 1fr; align-items: baseline; gap: 12px; padding: 6px 0; color: color-mix(in srgb, var(--tinta) 32%, transparent); transition: color 0.5s; }
+.etapas .frase { font-family: var(--f-titulo); font-weight: 800; font-size: clamp(20px, 2vw, 30px); line-height: 1.15; opacity: 0.0; transform: translateX(-8px); transition: opacity 0.5s, transform 0.5s; }
+.etapas li.feita { color: color-mix(in srgb, var(--tinta) 55%, transparent); }
+.etapas li.ativa { color: var(--tinta); }
+.etapas li.ativa .frase { opacity: 1; transform: none; }
+.etapas li.ativa .nome { color: var(--destaque); }
+.hora {
+  display: inline-block; margin-bottom: 28px; padding: 7px 12px 6px; border: 1px solid color-mix(in srgb, var(--tinta) 35%, transparent); border-radius: 999px;
+  opacity: 0; transition: opacity 0.5s;
+}
+.hora b { font-weight: 500; color: var(--destaque); display: inline-block; min-width: 1.4em; text-align: center; }
+.hora.ve { opacity: 1; }
+
+.fim-etapa { position: relative; height: 70vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 var(--gutter) 6vh; text-align: center; }
+.fim-etapa .aviso { font-family: var(--f-texto); font-style: italic; font-size: 16px; }
+.fim-etapa .conceito { font-family: var(--f-rotulo); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.6; }
+
+/* ---------- celular em retrato (prioridade: Reels 9:16) ---------- */
+@media (max-aspect-ratio: 9/10) {
+  :root { --topo: 58px; }
+  .abre { left: var(--gutter); right: calc(var(--gutter) + 58px); top: calc(var(--topo) + 5vh); bottom: auto; max-width: none; }
+  .titulo { font-size: clamp(40px, 12.2vw, 76px); }
+  .abre .rotulo { margin-bottom: 16px; font-size: 10px; letter-spacing: 0.2em; }
+  .kanji-v { left: auto; right: calc(var(--gutter) - 6px); top: calc(var(--topo) + 5vh); }
+  .kanji-v .k { font-size: 52px; }
+  .kanji-v .kp { font-size: 11px; }
+  .bloco { left: var(--gutter); right: var(--gutter); width: auto; bottom: 5vh; }
+  .num { margin-bottom: 12px; }
+  .etapas li { grid-template-columns: 76px 1fr; padding: 2px 0; }
+  .bloco::before { inset: -30px -16px -40px -16px; }
+  .etapas .frase { font-size: 21px; }
+  .hora { margin-bottom: 14px; padding: 5px 10px 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001s !important; animation-delay: 0s !important; transition-duration: 0.001s !important; }
+  .role span { animation: none; transform: scaleY(1); }
+}
