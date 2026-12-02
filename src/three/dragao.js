@@ -115,6 +115,18 @@ export const POSE_PAPEL = [
   [1.7, -1.5, 0.12], [2.0, -0.85, 0.15], [1.65, -0.55, 0.15],
 ].map(([x, y, z]) => new THREE.Vector3(-x, y, z)); // espelhada: a cabeça olha para dentro da página
 
+// ---------- outras poses de papel (para as folhas de flash da parede) ----------
+const SUBINDO = [
+  [0.2, 3.3, 0.2], [-0.7, 2.8, 0.2], [-1.3, 1.8, 0.1], [-0.6, 0.9, 0], [0.9, 0.7, 0.25], [1.6, -0.3, 0.15], [0.8, -1.2, 0],
+  [-0.9, -1.1, 0.35], [-1.7, -2.0, 0.1], [-1.1, -3.0, 0], [0.3, -3.2, 0], [1.4, -2.7, 0.1], [1.7, -2.0, 0.1],
+].map(([x, y, z]) => new THREE.Vector3(x, y, z));
+const CIRCULO = Array.from({ length: 17 }, (_, k) => {
+  const a = 1.15 - k * 0.42, r = 2.5 - k * 0.055;
+  const z = k < 3 ? 0.35 : k > 12 ? -0.4 : 0.0;
+  return new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r * 1.12, z);
+});
+export const POSES = [null, SUBINDO, CIRCULO]; // 0 = POSE_PAPEL (preenchida abaixo)
+
 // ---------- o voo: continua o trilho à frente da cabeça ----------
 // sobe da folha em direção à câmera, dá duas voltas em anel em volta do eixo da visão (cada vez
 // mais perto da lente) e termina vindo de frente para a câmera, para o fogo
@@ -126,6 +138,7 @@ export const VOO = [
   [-2.2, -1.2, 7.3], [0.4, -1.7, 7.0], [2.1, -0.4, 6.4], [1.5, 0.9, 5.2], [0.3, 1.35, 5.4],
   [0.0, 1.15, 6.7], [0.0, 0.35, 8.4],
 ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
+POSES[0] = POSE_PAPEL;
 
 export function criarDragao({ movel = false } = {}) {
   const SEG = movel ? 260 : 420, RAD = movel ? 20 : 28;
@@ -293,6 +306,7 @@ export function criarDragao({ movel = false } = {}) {
     sPapel = (mi / (M - 1)) * trilho.comp;
     compCorpo = trilho.comp - sPapel;
     estado.s0 = sPapel;
+    temS0 = false; // a pose nova recomeça o ventre da cabeça
     // onde a cabeça para no fim do voo: um pouco além do penúltimo ponto (de frente para a câmera)
     if (voo.length > 1) {
       const alvo = voo[voo.length - 2];

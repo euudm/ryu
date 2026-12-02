@@ -16,6 +16,7 @@ export function criarEstado() {
     uCor: { value: 0 }, // vermelho entrando escama por escama, da cauda à cabeça
     uPapel: { value: 1 }, // 1 = desenho na folha (grão de papel na tinta)
     uIntenso: { value: 0 }, // 1 = depois do fogo, sobre o vermelho profundo (sombra mais funda)
+    uEstilo: { value: 0 }, // 0 tradicional, 1 neo-oriental, 2 blackwork
     uSombraPapel: { value: 0 }, // sombra projetada na folha quando ele descola
     uDirSombra: { value: new THREE.Vector3(0.34, -0.5, -1).normalize() },
     uTempo: { value: 0 },
@@ -57,7 +58,7 @@ void main(){
 }`;
 
 const FILL_FRAG = /* glsl */ `
-uniform float uRascunho, uContorno, uSombra, uCor, uPapel, uTempo, uDpr, uIntenso;
+uniform float uRascunho, uContorno, uSombra, uCor, uPapel, uTempo, uDpr, uIntenso, uEstilo;
 uniform vec3 uLuz, cPapel, cSombra, cLaca, cProfundo, cSumi;
 varying vec3 vN; varying vec3 vP; varying vec2 vUv; varying float vU; varying float vTipo; varying vec3 vZona;
 ${RUIDO}
@@ -175,6 +176,15 @@ void main(){
   if (fundoCor > 0.5) { cLuz = cProfundo; cSom = mix(cProfundo, cSumi, 0.55); }
   if (escuro > 0.5) { cLuz = cSumi; cSom = cSumi; }
   cSom = mix(cSom, cSumi, 0.4 * uIntenso); // no fundo vermelho a sombra desce para não sumir nele
+  bool claro = barriga > 0.5 || osso > 0.5;
+  if (uEstilo > 1.5) {
+    // blackwork: tudo em sumi chapado; só ventre, chifres e garras ficam papel
+    if (!claro) { cLuz = cSumi; cSom = cSumi; }
+  } else if (uEstilo > 0.5 && !claro && escuro < 0.5) {
+    // neo-oriental: o vermelho escurece da cabeça para a cauda e a sombra é mais dura
+    cLuz = mix(cLaca, cProfundo, smoothstep(0.1, 1.0, vU) * 0.85);
+    cSom = mix(cProfundo, cSumi, 0.55);
+  }
   vec3 cel = mix(cSom, cLuz, luz);
   cel = mix(cel, cSom, aro * 0.55 * luz);              // borda da escama assenta na sombra
   float forcaBrilho = tipo == 1 ? 0.22 : 0.42;
@@ -193,7 +203,8 @@ void main(){
 
   // nanquim: o traço interno entra junto com o contorno
   float aI = linha * mC;
-  vec3 tinta = mix(cSumi, cProfundo, 0.0);
+  // no blackwork as linhas sobre o preto viram papel (como pele aparecendo entre a tinta)
+  vec3 tinta = (uEstilo > 1.5 && barriga < 0.5 && osso < 0.5 && mK > 0.5) ? cPapel : cSumi;
   cor = cor * (1.0 - aI) + vec4(tinta, 1.0) * aI;
 
   gl_FragColor = cor;

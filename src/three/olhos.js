@@ -16,7 +16,7 @@ export function criarOlhos(estado, dragao) {
   const u = { uAbre: { value: 1 }, uVis: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: { ...estado, ...u },
-    vertexShader: 'attribute vec2 aQ; varying vec2 vQ; void main(){ vQ = aQ; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+    vertexShader: 'attribute vec2 aQ; varying vec2 vQ; void main(){ vQ = aQ; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform vec3 cPapel, cLaca, cProfundo, cSumi; uniform float uAbre, uVis; varying vec2 vQ;
       ${OLHO_GLSL}
       void main(){ vec4 o = desenhaOlho(vQ, uAbre, 1.0); float a = o.a * uVis; if (a < 0.02) discard; gl_FragColor = vec4(o.rgb, a); }`,

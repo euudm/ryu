@@ -52,6 +52,7 @@ uniform float uLarg, uProg, uIdade, uSome, uDpr, uSemente;
 uniform vec2 uOlho; uniform float uOlhoTam, uOlhoAng, uOlhoFlip, uTraco, uAbre, uOlhoVis;
 uniform vec2 uFogoC; uniform float uFogoR, uFogoBuraco, uFogoT, uFogoLaranja, uFogoVis;
 uniform vec3 cPapel, cSombra, cLaca, cProfundo, cSumi, cLaranja;
+uniform float uVarre; uniform vec3 uVarreCor; uniform vec2 uTela;
 varying vec2 vUv;
 
 float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }
@@ -156,6 +157,21 @@ void main(){
     c = mix(c, cSumi, clamp(linha, 0.0, 1.0));
     cor = mix(cor, vec4(c, 1.0), a * uFogoVis);
   }
+
+  // ---------------- troca de seção: uma pincelada gigante varre a tela ----------------
+  if (uVarre > 0.0) {
+    vec2 p = frag / uTela;
+    float s = (dot(p, vec2(1.0, -0.45)) + 0.45) / 1.45;  // 0 no canto de cima à esquerda, 1 no de baixo à direita
+    float perp = dot(frag, vec2(0.45, 1.0));
+    float cerda = ruido(vec2(perp * 0.05, 1.0)) * 0.55 + ruido(vec2(perp * 0.4, 7.0)) * 0.45;
+    float frente = uVarre * 1.4 - 0.18 + (cerda - 0.5) * 0.14;
+    float a = 1.0 - smoothstep(frente - 0.003, frente + 0.003, s);
+    // a tinta fica mais escura onde a cerda arrasta (borda molhada) e falha em fios logo atrás
+    float borda = smoothstep(frente - 0.06, frente, s) * a;
+    float fio = step(0.78, ruido(vec2(perp * 0.9, s * 3.0))) * smoothstep(frente - 0.1, frente - 0.02, s);
+    vec3 c = mix(uVarreCor, uVarreCor * 0.8, borda * 0.7);
+    cor = mix(cor, vec4(c, 1.0), a * (1.0 - fio * 0.35));
+  }
   gl_FragColor = cor;
 }`;
 
@@ -168,6 +184,7 @@ export function criarAbertura() {
     uFogoC: { value: new THREE.Vector2() }, uFogoR: { value: 0 }, uFogoBuraco: { value: 0 }, uFogoT: { value: 0 }, uFogoLaranja: { value: 0 }, uFogoVis: { value: 0 },
     cPapel: { value: COR.papel }, cSombra: { value: COR.sombra }, cLaca: { value: COR.laca }, cProfundo: { value: COR.profundo }, cSumi: { value: COR.sumi },
     cLaranja: { value: COR.laranja },
+    uVarre: { value: 0 }, uVarreCor: { value: COR.papel.clone() }, uTela: { value: new THREE.Vector2(1, 1) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,

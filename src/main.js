@@ -3,7 +3,11 @@ import { criarEstado, criarMateriais } from './three/material.js';
 import { criarDragao } from './three/dragao.js';
 import { criarAbertura } from './three/abertura.js';
 import { criarOlhos } from './three/olhos.js';
+import { criarAtlas, criarParede, celulaUV } from './three/parede.js';
+import { criarManequim, LOCAIS, TAMANHOS } from './three/manequim.js';
+import { COR } from './three/material.js';
 import { gerarFibra } from './papel.js';
+import { iniciarSecoes } from './secoes.js';
 
 const REDUZ = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOVEL = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 760;
@@ -113,6 +117,7 @@ function tamanho() {
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   est.uRes.value.set(W * DPR, H * DPR);
+  if (abertura) abertura.u.uTela.value.set(W, H);
   enquadrar();
   aplicarCamera(Q.papel);
   layoutOlho = abertura.layout(W, H);
@@ -127,6 +132,80 @@ tudo(1);
 await renderer.compileAsync(cena, camera);
 await renderer.compileAsync(abertura.cena, abertura.camera);
 tudo(0);
+
+// ---------- seções 02 a 06: recursos montados depois da entrada (não atrasam o primeiro quadro) ----------
+const secoes = iniciarSecoes();
+const S = { s02: $('#flash'), s03: $('#artistas'), s04: $('#monte'), s05: $('#cuidados'), s06: $('#visita') };
+const TEMAS = [['s02', 'vermelho'], ['s03', 'bege'], ['s04', 'vermelho'], ['s05', 'bege'], ['s06', 'bege']];
+let parede = null, manequim = null, minis = null, atlas = null, montando = false;
+async function montarRecursos() {
+  if (montando) return;
+  montando = true;
+  atlas = await criarAtlas(renderer, dragao);
+  parede = criarParede(atlas, atlas.heroi.centro);
+  parede.grupo.visible = false;
+  cena.add(parede.grupo);
+  Q.heroi = quadroHeroi();
+  manequim = criarManequim(atlas.tex, { movel: MOVEL });
+  // os três dragões dos artistas: a mesma malha (parada na pose do papel), um estilo cada
+  minis = [0, 1, 2].map((estilo) => {
+    const e = criarEstado();
+    e.uRascunho.value = e.uContorno.value = e.uSombra.value = e.uCor.value = 1;
+    e.uEstilo.value = estilo; e.uDpr.value = DPR; e.uPapel.value = 0.2;
+    const m = criarMateriais(e);
+    const dentro = new THREE.Group();
+    [m.sumi, m.fill].forEach((mat, i) => { const me = new THREE.Mesh(dragao.geo, mat); me.frustumCulled = false; me.renderOrder = i; dentro.add(me); });
+    const om = olhos.malha.material.clone();
+    om.uniforms.uVis.value = 1; om.uniforms.uAbre.value = 1;
+    const ol = new THREE.Mesh(olhos.malha.geometry, om); ol.frustumCulled = false; ol.renderOrder = 6;
+    dentro.add(ol);
+    dentro.position.copy(centro).negate();
+    const giro = new THREE.Group(); giro.add(dentro);
+    const cn = new THREE.Scene(); cn.add(giro);
+    return { est: e, giro, cena: cn, camera: new THREE.PerspectiveCamera(22, 1, 1, 200) };
+  });
+  olhos.atualizar(0); // os olhos dos dragões dos artistas (pose do papel)
+  await renderer.compileAsync(manequim.cena, manequim.camera);
+}
+// a folha do herói vista de frente (é para onde o dragão volta)
+// (a folha ocupa a parte de baixo da tela: o título da seção mora em cima)
+function quadroHeroi() {
+  const c = atlas.heroi.centro, sh = parede.tamFolha.y, sw = parede.tamFolha.x;
+  const tv = Math.tan(THREE.MathUtils.degToRad(18) / 2);
+  const D = Math.max(sh / (2 * tv * 0.58), sw / (2 * tv * camera.aspect * 0.9));
+  return quadro0(new THREE.Vector3(c.x, c.y, D), new THREE.Vector3(c.x, c.y, 0), 18, 0.5, 0.66);
+}
+// a parede inteira, com a câmera correndo da esquerda para a direita; a borda de cima das
+// folhas fica sempre em 36% da altura da tela (abaixo do título)
+function quadroParede(corre) {
+  const fov = 30, tv = Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+  const largura = (retrato ? 1.75 : 4.4) * parede.passo.x;
+  const D = largura / 2 / (tv * camera.aspect);
+  const visH = 2 * D * tv;
+  const x = lerp(atlas.heroi.centro.x + (retrato ? 0 : parede.passo.x * 1.2), parede.xMax - (retrato ? 0 : parede.passo.x * 1.4), corre);
+  const topo = atlas.heroi.centro.y + parede.tamFolha.y / 2;
+  const y = topo - (0.5 - 0.36) * visH;
+  return quadro0(new THREE.Vector3(x, y, D), new THREE.Vector3(x, y, 0), fov, 0.5, 0.5);
+}
+const progresso = (el, y) => clamp((y - el.offsetTop) / Math.max(1, el.offsetHeight - H));
+// ficha da parede: mouse em cima (ou toque)
+const raio = new THREE.Raycaster();
+const ponteiro = { x: 0, y: 0, mexeu: false };
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { ponteiro.x = e.clientX; ponteiro.y = e.clientY; ponteiro.mexeu = true; } }, { passive: true });
+addEventListener('click', (e) => { if (e.target.closest('a, button, input, label, summary')) return; ponteiro.x = e.clientX; ponteiro.y = e.clientY; ponteiro.mexeu = true; });
+let fichaAtiva = -1;
+function fichaDaParede(ativa) {
+  if (!ativa) { if (fichaAtiva >= 0) { secoes.esconderFicha(); fichaAtiva = -1; } return; }
+  if (!ponteiro.mexeu) return;
+  ponteiro.mexeu = false;
+  raio.setFromCamera({ x: (ponteiro.x / W) * 2 - 1, y: -(ponteiro.y / H) * 2 + 1 }, camera);
+  const hit = raio.intersectObject(parede.folhas, false)[0];
+  if (!hit) { secoes.esconderFicha(); fichaAtiva = -1; return; }
+  fichaAtiva = parede.designs[hit.instanceId];
+  secoes.mostrarFicha(fichaAtiva, ponteiro.x, ponteiro.y);
+}
+const slots = $$('.js-slot').map((el) => ({ el, tipo: el.dataset.slot, estilo: +(el.dataset.estilo ?? 0) }));
+const corVarre = { bege: COR.papel, vermelho: COR.profundo };
 
 // ---------- rolagem: Lenis no desktop, nativa no celular; a cena persegue com lerp ----------
 let lenis = null;
@@ -158,6 +237,9 @@ const hankoEl = $('.js-hanko'), agendarEl = $('.js-agendar');
 const bloco01 = $('.js-bloco01'), horaEl = $('.js-hora'), hEl = $('.js-h');
 const etapas = $$('.js-etapa').map((el) => ({ el, de: +el.dataset.de, ate: +el.dataset.ate }));
 $$('.abre .js-linha-a').forEach((el, i) => el.style.setProperty('--i', i));
+const zapEl = $('.js-zap-flutua');
+const diasEl = $('.js-dias');
+const dias = $$('.js-dias li').map((el) => ({ el, dia: +el.dataset.dia }));
 agendarEl.addEventListener('click', (e) => e.preventDefault());
 
 // ---------- entrada (relógio próprio, começa quando tudo carregou) ----------
@@ -230,6 +312,7 @@ function quadro(agora) {
   marco('kanji', 2.6, () => kanjiEl.classList.add('ve'));
   marco('agendar', 2.75, () => agendarEl.classList.add('ve'));
   marco('role', 3.2, () => roleEl.classList.add('ve'));
+  marco('recursos', 3.6, () => { montarRecursos(); });
 
   // ----- rolagem suavizada (lerp, nunca tranco) -----
   ys += (scrollY - ys) * (fotoAlvo ? 1 : 1 - Math.exp(-dt * (lenis ? 12 : 7)));
@@ -274,10 +357,34 @@ function quadro(agora) {
   const ft = fogo.ativo ? fogo.t : -1;
   const abreBoca = ft < 0 ? 0 : saida((ft - T_F.boca[0]) / (T_F.boca[1] - T_F.boca[0])) * (1 - faixa(ft, 2.3, 2.9));
   st.boca = 0.3 + 0.5 * abreBoca;
-  if (ft >= T_F.cobre !== raiz.classList.contains('intenso')) intenso(ft >= T_F.cobre);
 
-  const mexeu = st.ondula > 0 || Math.abs(s0 - ultimoS0) > 1e-5 || fogo.ativo;
-  if (mexeu) { dragao.atualizar(); ultimoS0 = s0; }
+  // ----- 02 · o dragão se enrola de volta e encolhe até virar a folha da parede -----
+  const q2 = progresso(S.s02, ys);
+  const volta = parede ? faixa(q2, 0.0, 0.2) : 0;
+  if (volta > 0) {
+    st.s0 = lerp(st.s0, dragao.sPapel, suave(volta));
+    st.ondula *= 1 - volta; st.nado *= 1 - volta;
+    st.boca = lerp(st.boca, 0.3, volta);
+    est.uPapel.value = volta;
+  }
+  const naParede = parede && q2 > 0.26;
+  corpo.visible = !naParede;
+  olhos.malha.visible = !naParede;
+
+  // ----- tema (bege / vermelho) e a pincelada que troca um pelo outro -----
+  let tema = ft >= T_F.cobre ? 'vermelho' : 'bege', varre = 0, varreCor = null;
+  const w3 = clamp((ys + H - S.s03.offsetTop) / (0.8 * H));
+  for (const [k, t] of TEMAS) {
+    const w = clamp((ys + H - S[k].offsetTop) / (0.8 * H));
+    if (w >= 1) tema = t;
+    else if (w > 0 && t !== tema && !varre) { varre = w; varreCor = t; }
+  }
+  if ((tema === 'vermelho') !== raiz.classList.contains('intenso')) intenso(tema === 'vermelho');
+  au.uVarre.value = REDUZ ? 0 : varre;
+  if (varreCor) au.uVarreCor.value.copy(corVarre[varreCor]);
+
+  const mexeu = !naParede && (st.ondula > 0 || Math.abs(st.s0 - ultimoS0) > 1e-5 || fogo.ativo);
+  if (mexeu) { dragao.atualizar(); ultimoS0 = st.s0; }
 
   // ----- câmera: o plano-sequência -----
   const k1 = faixa(tl, 4.9, 5.8), k2 = faixa(tl, 5.6, 7.0), k3 = faixa(tl, 8.7, 9.45);
@@ -287,6 +394,15 @@ function quadro(agora) {
   const cab = dragao.cabeca.o;
   F.alvo.lerp(cab, 0.22 * k2 * (1 - k3));
   F = misturar(F, Q.fogo, k3);
+  // 02: de frente para a folha do herói; depois recua e corre pela parede
+  if (parede && q2 > 0) {
+    F = misturar(F, quadroHeroi(), faixa(q2, 0.02, 0.2));
+    F = misturar(F, quadroParede(faixa(q2, 0.4, 1.0)), faixa(q2, 0.27, 0.42));
+    parede.u.uHeroiPapel.value = faixa(q2, 0.12, 0.2);
+    parede.u.uHeroiDes.value = faixa(q2, 0.19, 0.26);
+    parede.u.uRevela.value = clamp((q2 - 0.24) / 0.22, 0, 1.2);
+  }
+  if (parede) parede.grupo.visible = q2 > 0.08 && w3 < 1;
   tremor.set(0, 0);
   if (ft > T_F.sopro[0] && ft < T_F.apaga[0] && !REDUZ) {
     const f = 1 - faixa(ft, T_F.sopro[0], T_F.apaga[0]);
@@ -298,7 +414,7 @@ function quadro(agora) {
   // ----- os olhos: o da tela (no papel) vira os dois olhos 3D quando ele descola -----
   const olho3D = tl >= 4.95;
   olhos.u.uVis.value = olho3D ? 1 : 0;
-  if (olho3D) olhos.atualizar(0.75 * faixa(tl, 5.0, 6.5));
+  if (olho3D && !naParede) olhos.atualizar(0.75 * faixa(tl, 5.0, 6.5) * (1 - volta));
   au.uOlhoVis.value = !olho3D && tt > T_TRACO[0] ? 1 : 0;
   if (!olho3D) {
     const k = suave(faixa(abre, 0.12, 0.92));
@@ -338,10 +454,63 @@ function quadro(agora) {
     e.el.classList.toggle('feita', naSecao && tl >= e.ate);
   }
 
-  renderer.render(cena, camera);
+  // ----- 02 a 06: interface -----
+  zapEl.classList.toggle('ve', ys > S.s02.offsetTop - H * 0.3);
+  if (parede) fichaDaParede(q2 > 0.45 && q2 < 1 && ys < S.s02.offsetTop + S.s02.offsetHeight - H * 0.6);
+  const q5 = progresso(S.s05, ys);
+  diasEl.style.setProperty('--prog', q5.toFixed(3));
+  let ativo = 0;
+  dias.forEach((d, i) => { if (q5 >= d.dia - 0.04) ativo = i; });
+  dias.forEach((d, i) => d.el.classList.toggle('ativo', i === ativo));
+  const mo = secoes.monte;
+  if (mo.mudou) { mo.mudou = false; mo.desde = tempo; }
+
+  // ----- render: cena principal, camada 2D por cima, e as janelas das seções -----
   renderer.autoClear = false;
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, W, H);
+  renderer.clear();
+  if (w3 < 1) renderer.render(cena, camera);
+  if (manequim) {
+    for (const s of slots) {
+      const r = s.el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H || r.width < 2 || r.height < 2) continue;
+      const aspecto = r.width / r.height;
+      renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
+      renderer.setScissor(r.left, H - r.bottom, r.width, r.height);
+      renderer.setScissorTest(true);
+      renderer.clearDepth();
+      if (s.tipo === 'dragao') {
+        const m = minis[s.estilo];
+        m.est.uRes.value.set(r.width * DPR, r.height * DPR);
+        m.est.uTempo.value = tempo;
+        m.giro.rotation.set(0.12, (REDUZ ? 0.6 : tempo * 0.45) + s.estilo * 2.1, 0);
+        const cam = m.camera, raioD = Math.max(tam.x, tam.y) * 0.6;
+        cam.aspect = aspecto;
+        cam.position.set(0, 0.4, raioD / Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / Math.min(1, aspecto));
+        cam.lookAt(0, 0, 0);
+        cam.updateProjectionMatrix();
+        renderer.render(m.cena, cam);
+      } else {
+        const cuid = s.tipo === 'manequim-cuidados';
+        const u = manequim.u;
+        manequim.usarLocal(cuid ? 'antebraco' : mo.local);
+        u.uCel.value.copy(celulaUV(cuid ? 0 : mo.celula));
+        u.uSoSumi.value = !cuid && mo.cor === 'sumi' ? 1 : 0;
+        u.uEsc.value = cuid ? 1 : TAMANHOS[mo.tamanho].esc;
+        u.uCic.value = cuid ? q5 : 1;
+        u.uDesVis.value = cuid || fotoAlvo ? 1 : clamp((tempo - mo.desde) / 0.45);
+        manequim.est.uRes.value.set(r.width * DPR, r.height * DPR);
+        // nos cuidados, o antebraço de perto (a pele cicatrizando é o assunto)
+        const vista = cuid ? { rot: -0.7, foco: new THREE.Vector3(0.36, 0.97, 0), alt: 0.5 } : LOCAIS[mo.local].vista;
+        manequim.enquadrar(vista, fotoAlvo ? 10 : dt, aspecto, cuid || REDUZ ? 0 : Math.sin(tempo * 0.5) * 0.12);
+        renderer.render(manequim.cena, manequim.camera);
+      }
+    }
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, W, H);
+  }
   renderer.render(abertura.cena, abertura.camera);
-  renderer.autoClear = true;
 }
 
 // revela o 3D só agora (a tela já é bege; a pincelada disfarça a carga)
@@ -349,8 +518,10 @@ canvas.style.transition = 'opacity 0.3s';
 canvas.style.opacity = '1';
 if (REDUZ) for (const el of $$('.abre .js-linha-a')) { el.style.opacity = 1; el.style.transform = 'none'; }
 if (FOTO) {
+  await montarRecursos();
+  olhos.atualizar(0);
   const css = document.createElement('style');
-  css.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; } .js-linha-a { opacity: 1 !important; transform: none !important; } .hanko { opacity: 1 !important; transform: rotate(-3deg) !important; }';
+  css.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; } .js-linha-a { opacity: 1 !important; transform: none !important; } .hanko { opacity: 1 !important; transform: rotate(-3deg) !important; } .selo { opacity: 1 !important; transform: none !important; }';
   document.head.appendChild(css);
   window.__foto = (estado) => { fotoAlvo = { tt: 10, ...estado }; ys = scrollY; quadro(performance.now()); return true; };
 } else {

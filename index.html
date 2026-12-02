@@ -56,11 +56,157 @@
       </div>
     </section>
 
-    <section class="fim-etapa">
-      <p class="aviso">Etapa 2 de 3 · a parede de flash, os artistas e o agendamento vêm na próxima entrega.</p>
-      <p class="conceito">Projeto conceitual · cliente fictício</p>
+    <!-- 02 · Flash: a parede de desenhos -->
+    <section class="s02 secao js-sec" id="flash" data-tema="vermelho" aria-labelledby="t02">
+      <div class="preso">
+        <header class="cab02">
+          <p class="num"><span>02</span> Flash</p>
+          <h2 class="tit" id="t02">Escolha na parede. <em>Ou traga sua história.</em></h2>
+          <p class="sub js-dica-flash">Desenhos do ateliê, prontos para virar pele. Passe o mouse numa folha para ver tamanho, horas e valor.</p>
+        </header>
+        <ul class="sr-only js-lista-flash" aria-label="Desenhos da parede"></ul>
+      </div>
+    </section>
+
+    <!-- 03 · Artistas -->
+    <section class="s03 secao js-sec" id="artistas" data-tema="bege" aria-labelledby="t03">
+      <header class="cab">
+        <p class="num"><span>03</span> Artistas</p>
+        <h2 class="tit" id="t03">Três mãos. <em>Três traços.</em></h2>
+        <p class="sub">Cada artista desenha o mesmo dragão de um jeito. É assim que você escolhe com quem tatuar.</p>
+      </header>
+      <div class="artistas">
+        <article class="artista">
+          <canvas class="retrato js-retrato" data-tipo="0" width="360" height="440" role="img" aria-label="Retrato a pincel de Mei Nakashima"></canvas>
+          <div class="ficha-art">
+            <p class="esp">Tradicional irezumi</p>
+            <h3>Mei Nakashima</h3>
+            <p>Fechamentos de costas e braço inteiro, no traço das gravuras antigas: contorno grosso, vento, água e cor chapada.</p>
+            <dl><div><dt>Anos de agulha</dt><dd>16</dd></div><div><dt>Agenda</dt><dd>Abre em março</dd></div></dl>
+          </div>
+          <div class="slot js-slot" data-slot="dragao" data-estilo="0" role="img" aria-label="Dragão no estilo tradicional, girando"></div>
+        </article>
+        <article class="artista">
+          <canvas class="retrato js-retrato" data-tipo="1" width="360" height="440" role="img" aria-label="Retrato a pincel de Rafael Sato"></canvas>
+          <div class="ficha-art">
+            <p class="esp">Neo-oriental</p>
+            <h3>Rafael Sato</h3>
+            <p>Os temas de sempre com cor em degradê, sombra mais dura e composição que acompanha o músculo.</p>
+            <dl><div><dt>Anos de agulha</dt><dd>9</dd></div><div><dt>Agenda</dt><dd>2 vagas em fevereiro</dd></div></dl>
+          </div>
+          <div class="slot js-slot" data-slot="dragao" data-estilo="1" role="img" aria-label="Dragão no estilo neo-oriental, girando"></div>
+        </article>
+        <article class="artista">
+          <canvas class="retrato js-retrato" data-tipo="2" width="360" height="440" role="img" aria-label="Retrato a pincel de Ana Ikeda"></canvas>
+          <div class="ficha-art">
+            <p class="esp">Blackwork oriental</p>
+            <h3>Ana Ikeda</h3>
+            <p>Só preto, em massa: o desenho aparece pela pele que fica de fora. Ótimo para cobrir tatuagem antiga.</p>
+            <dl><div><dt>Anos de agulha</dt><dd>7</dd></div><div><dt>Agenda</dt><dd>Aberta</dd></div></dl>
+          </div>
+          <div class="slot js-slot" data-slot="dragao" data-estilo="2" role="img" aria-label="Dragão no estilo blackwork, girando"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 · Monte a sua -->
+    <section class="s04 secao js-sec" id="monte" data-tema="vermelho" aria-labelledby="t04">
+      <header class="cab">
+        <p class="num"><span>04</span> Monte a sua</p>
+        <h2 class="tit" id="t04">Monte a sua. <em>A gente desenha.</em></h2>
+      </header>
+      <div class="monte">
+        <div class="palco-monte"><div class="slot js-slot" data-slot="manequim-monte" role="img" aria-label="Manequim com o desenho escolhido no lugar escolhido"></div></div>
+        <form class="opcoes js-monte" onsubmit="return false">
+          <fieldset><legend>Desenho</legend>
+            <label><input type="radio" name="desenho" value="dragao" checked><span>Dragão</span></label>
+            <label><input type="radio" name="desenho" value="koi"><span>Carpa</span></label>
+            <label><input type="radio" name="desenho" value="onda"><span>Onda</span></label>
+            <label><input type="radio" name="desenho" value="peonia"><span>Peônia</span></label>
+            <label><input type="radio" name="desenho" value="tigre"><span>Tigre</span></label>
+          </fieldset>
+          <fieldset><legend>Onde</legend>
+            <label><input type="radio" name="local" value="antebraco" checked><span>Antebraço</span></label>
+            <label><input type="radio" name="local" value="braco"><span>Braço fechado</span></label>
+            <label><input type="radio" name="local" value="costas"><span>Costas</span></label>
+            <label><input type="radio" name="local" value="panturrilha"><span>Panturrilha</span></label>
+            <label><input type="radio" name="local" value="costela"><span>Costela</span></label>
+          </fieldset>
+          <fieldset><legend>Tamanho</legend>
+            <label><input type="radio" name="tamanho" value="P"><span>P</span></label>
+            <label><input type="radio" name="tamanho" value="M" checked><span>M</span></label>
+            <label><input type="radio" name="tamanho" value="G"><span>G</span></label>
+            <label><input type="radio" name="tamanho" value="F"><span>Fechamento</span></label>
+          </fieldset>
+          <fieldset><legend>Cor</legend>
+            <label><input type="radio" name="cor" value="sumi"><span>Só sumi</span></label>
+            <label><input type="radio" name="cor" value="vermelho" checked><span>Sumi e vermelho</span></label>
+          </fieldset>
+          <div class="estimativa" aria-live="polite">
+            <p class="rot">Estimativa</p>
+            <p class="valor js-est-horas">6 a 8 horas</p>
+            <p class="valor2 js-est-preco">R$ 2.300 a R$ 3.050</p>
+            <p class="obs js-est-obs">Em 2 sessões. O valor final sai depois da conversa e do desenho pronto.</p>
+          </div>
+          <a class="botao js-zap-monte" href="https://wa.me/" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+        </form>
+      </div>
+    </section>
+
+    <!-- 05 · Cuidados -->
+    <section class="s05 secao js-sec" id="cuidados" data-tema="bege" aria-labelledby="t05">
+      <div class="preso">
+        <div class="cuidados">
+          <header class="cab">
+            <p class="num"><span>05</span> Cuidados</p>
+            <h2 class="tit" id="t05">Trinta dias <em>para assentar.</em></h2>
+          </header>
+          <ol class="dias js-dias">
+            <li data-dia="0"><b>Dia 1</b><p>Filme protetor por 4 a 6 horas. Depois, lave com sabão neutro, seque com papel e passe uma camada fina de pomada.</p></li>
+            <li data-dia="0.2"><b>Dia 3</b><p>A vermelhidão baixa. Lave duas vezes ao dia, pouca pomada. Nada de piscina, mar ou sol direto.</p></li>
+            <li data-dia="0.45"><b>Dia 7</b><p>Começa a descascar. Não arranque as casquinhas: a coceira é normal. Hidratante sem perfume.</p></li>
+            <li data-dia="0.7"><b>Dia 14</b><p>A pele nova deixa o desenho leitoso. Ele ainda está assentando.</p></li>
+            <li data-dia="1"><b>Dia 30</b><p>Cicatrizada. Agora é protetor solar sempre, e retoque sem custo em até 60 dias, se precisar.</p></li>
+          </ol>
+        </div>
+        <div class="slot js-slot" data-slot="manequim-cuidados" role="img" aria-label="Antebraço com o dragão cicatrizando dia a dia"></div>
+      </div>
+    </section>
+
+    <!-- 06 · Visita -->
+    <section class="s06 secao js-sec" id="visita" data-tema="bege" aria-labelledby="t06">
+      <header class="cab">
+        <p class="num"><span>06</span> Visita</p>
+        <h2 class="tit" id="t06">Venha tomar um chá <em>antes da agulha.</em></h2>
+      </header>
+      <div class="visita">
+        <div class="onde">
+          <p class="rot">Endereço</p>
+          <p>Rua das Lanternas, 88, sobreloja<br>Liberdade, São Paulo</p>
+          <p class="rot">Horário</p>
+          <p>Terça a sábado, das 11h às 20h<br>Só com hora marcada</p>
+          <p class="rot">Primeira conversa</p>
+          <p>Sem custo, de 30 minutos, para ver o lugar do corpo e o desenho.</p>
+          <a class="botao js-zap" href="https://wa.me/" target="_blank" rel="noopener">Marcar a conversa</a>
+        </div>
+        <div class="faq">
+          <details><summary>Dói muito?</summary><p>Depende do lugar. Antebraço e panturrilha costumam ser tranquilos; costela e parte de dentro do braço pedem mais. Em sessão longa a gente para quando você precisar.</p></details>
+          <details><summary>Quanto tempo dura uma sessão?</summary><p>De 3 a 5 horas. Fechamentos de costas e braço levam várias sessões, com pelo menos três semanas entre elas.</p></details>
+          <details><summary>Posso trazer meu próprio desenho?</summary><p>Pode e deve trazer a ideia. O desenho final é sempre feito pelo artista, no traço do ateliê, para envelhecer bem na pele.</p></details>
+          <details><summary>Precisa de sinal?</summary><p>Sim, um sinal reserva a data e é descontado no valor da sessão.</p></details>
+          <details><summary>Cobrem tatuagem antiga?</summary><p>Sim. O blackwork da Ana é o caminho mais seguro para cobrir; a avaliação é feita na primeira conversa.</p></details>
+        </div>
+      </div>
+      <footer class="rodape">
+        <div class="selo js-selo" aria-hidden="true"><span>龍</span></div>
+        <p class="assina">RYŪ · Ateliê de tatuagem oriental · Liberdade, SP</p>
+        <p class="conceito">Projeto conceitual · cliente fictício</p>
+      </footer>
     </section>
   </main>
+
+  <a class="zap-flutua js-zap-flutua" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+  <div class="ficha-flash js-ficha" role="status" aria-live="polite"></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
